@@ -3,39 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Housie Numbers Generator</title>
-    <meta name="description" content="Housie, Tambola, Bingo random number generator">
-    <meta name="keywords" content="Housie, Bingo, Tambola, Numbers, Generator, Random">
+    <title>Holiday Housie — Christmas Number Generator</title>
+    <meta name="description" content="Modern Christmas-themed Housie, Tambola, and Bingo random number generator with a live 1-90 master board.">
+    <meta name="keywords" content="Housie, Bingo, Tambola, Christmas, Numbers, Generator, Random">
     <meta name="author" content="Aman Bhaskar">
-    <!-- CSS -->
-    <link rel="stylesheet" href="style.css">
-    <!-- Favicon -->
     <link rel="shortcut icon" href="res/dice.svg" type="image/x-icon">
-    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/d7b86548bd.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Let's Roll <i class="fa-solid fa-dice" style="color: #ff4d4d;"></i></h1>
-        <div class="display">
-            <p id="current-number">..</p>
-        </div>
-        <div class="buttons">
-            <button id="generate-button">Generate Number</button>
-            <button id="reset-button">Reset</button>
-        </div>
-        <div class="history">
-            <h4>Numbers Called:</h4>
-            <div id="called-numbers"></div>
-        </div>
-    </div>
-    <div id="footer">
-        <p class="footlines" id="gpt">Aman Bhaskar  © 2025 | created using chatGPT</p>
-    </div>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/>
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1>Holiday Housie</h1>
+                    <p class="subtitle">Festive Tambola &amp; Bingo Caller</p>
+                </div>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="stats-pill" aria-live="polite">
+                    <span class="stat-item">
+                        <span class="stat-label">Called</span>
+                        <strong id="called-count">0</strong><span class="stat-total">/90</span>
+                    </span>
+                    <span class="stat-divider" aria-hidden="true"></span>
+                    <span class="stat-item">
+                        <span class="stat-label">Left</span>
+                        <strong id="remaining-count">90</strong>
+                    </span>
+                </div>
+
+                <button id="sound-toggle" class="icon-btn" type="button" aria-label="Toggle festive chime" aria-pressed="true" title="Toggle festive chime">
+                    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <section class="glass-card caller-card" aria-label="Number Caller">
+                <div class="ornament-stage">
+                    <div class="ornament-string" aria-hidden="true"></div>
+                    <div class="ornament-cap" aria-hidden="true"></div>
+                    <div class="ornament-bauble" id="ornament-bauble">
+                        <div class="ornament-shine" aria-hidden="true"></div>
+                        <span class="ornament-label">Current Number</span>
+                        <p id="current-number" aria-live="assertive">--</p>
+                    </div>
+                </div>
+
+                <div id="status-banner" class="status-banner hidden" role="status">
+                    All 90 numbers have been called! Merry Christmas!
+                </div>
+
+                <div class="actions">
+                    <button id="generate-button" class="btn btn-primary" type="button">
+                        <span>Draw Number</span>
+                        <kbd class="kbd-hint" aria-hidden="true">Space</kbd>
+                    </button>
+
+                    <div class="reset-group">
+                        <button id="reset-button" class="btn btn-secondary" type="button">Reset Game</button>
+                        <div id="reset-confirm" class="reset-confirm hidden" role="alertdialog" aria-label="Confirm reset">
+                            <span>Clear board?</span>
+                            <button id="confirm-reset-yes" class="btn btn-danger-sm" type="button">Yes, Reset</button>
+                            <button id="confirm-reset-no" class="btn btn-ghost-sm" type="button">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-heading">
+                        <h2>Recent Calls</h2>
+                        <span class="muted-note">Latest 5</span>
+                    </div>
+                    <div id="recent-numbers" class="recent-strip" aria-live="polite">
+                        <span class="empty-hint">Draw a number to begin</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-card board-card" aria-label="Housie Board">
+                <div class="board-header">
+                    <div>
+                        <h2>Master Board</h2>
+                        <p class="muted-note">Numbers 01 &ndash; 90</p>
+                    </div>
+                    <div class="view-tabs" role="tablist" aria-label="Board view">
+                        <button class="tab-btn active" id="tab-board" role="tab" aria-selected="true" aria-controls="panel-board" type="button">Grid (1&ndash;90)</button>
+                        <button class="tab-btn" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" type="button">Call Order</button>
+                    </div>
+                </div>
+
+                <div id="panel-board" class="tab-panel active" role="tabpanel" aria-labelledby="tab-board">
+                    <div id="housie-board" class="housie-board"></div>
+                </div>
+
+                <div id="panel-history" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-history">
+                    <div id="called-numbers" class="called-history">
+                        <p class="empty-hint">No numbers called yet.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Holiday Housie &bull; Aman Bhaskar &copy; 2026</p>
+        </footer>
+    </div>
 
     <script src="app.js"></script>
 </body>
